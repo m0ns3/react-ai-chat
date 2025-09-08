@@ -1,8 +1,21 @@
 import UserIcon from "./components/Icons/UserIcon";
 import BotIcon from "./components/Icons/BotIcon";
 import SendIcon from "./components/Icons/SendIcon";
+import { useRef } from "react";
 
 function App() {
+  const inputRef = useRef(null);
+
+  // Function to handle sending a new message
+  const handleSendMessage = (e) => {
+    e.preventDefault();
+    const userMessage = inputRef.current.value.trim();
+    if (inputRef && userMessage) {
+      console.log("Sending message:", userMessage);
+      inputRef.current.value = "";
+    }
+  };
+
   return (
     <div className="font-sans bg-gray-200 dark:bg-gray-900">
       <div className="flex items-center justify-center h-screen p-2 sm:p-4">
@@ -51,11 +64,14 @@ function App() {
 
           {/* Message Input Form */}
           <div className="flex-shrink-0 p-4 bg-white border-t border-gray-200 sm:p-5 dark:bg-gray-800 dark:border-gray-700">
-            <form className="flex items-center space-x-3">
+            <form
+              onSubmit={handleSendMessage}
+              className="flex items-center space-x-3"
+            >
               <div className="relative flex-1">
                 <input
+                  ref={inputRef}
                   type="text"
-                  onChange={(e) => setInputValue(e.target.value)}
                   className="w-full h-11 rounded-full border-transparent bg-gray-100 py-2 pl-5 pr-12 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:bg-gray-700"
                   placeholder="Type your message..."
                 />

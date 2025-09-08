@@ -7,10 +7,10 @@ export default function BotIcon() {
       viewBox="0 0 24 24"
       fill="none"
       stroke="#ffffff"
-      stroke-width="2"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-      class="lucide lucide-bot-message-square-icon lucide-bot-message-square"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="lucide lucide-bot-message-square-icon lucide-bot-message-square"
     >
       <path d="M12 6V2H8" />
       <path d="M15 11v2" />
