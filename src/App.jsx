@@ -1,38 +1,75 @@
-import InputBox from "./components/InputBox";
+import UserIcon from "./components/Icons/UserIcon";
+import BotIcon from "./components/Icons/BotIcon";
+import SendIcon from "./components/Icons/SendIcon";
 
 function App() {
   return (
-    <div className="bg-gray-100 flex items-center justify-center h-screen">
-      <div className="w-full max-w-md bg-white rounded-2xl shadow-lg flex flex-col h-[600px]">
-        {/* Header */}
-        <div className="bg-blue-600 text-white p-4 rounded-t-2xl text-center font-semibold">
-          Travel Assistant Chatbot
-        </div>
+    <div className="font-sans bg-gray-200 dark:bg-gray-900">
+      <div className="flex items-center justify-center h-screen p-2 sm:p-4">
+        {/* Main Chat Window */}
+        <div className="flex flex-col w-full max-w-4xl h-[95vh] overflow-hidden bg-white rounded-2xl shadow-2xl dark:bg-gray-800">
+          {/* Chat Header */}
+          <div className="flex-shrink-0 p-4 border-b border-gray-200 sm:p-5 dark:border-gray-700">
+            <p className="text-lg font-semibold text-gray-900 dark:text-white">
+              React AI Chat
+            </p>
+          </div>
 
-        {/* Chat Messages */}
-        <div id="chat-window" className="flex-1 p-4 overflow-y-auto space-y-4">
-          {/* Bot Message */}
-          <div className="flex items-start space-x-2">
-            <div className="w-8 h-8 rounded-full bg-blue-500 text-white flex items-center justify-center">
-              🤖
-            </div>
-            <div className="bg-gray-200 p-3 rounded-lg max-w-[75%]">
-              Hello! How can I help you today?
+          {/* Messages Area  */}
+          <div className="flex-1 p-4 overflow-y-auto sm:p-6">
+            <div className="flex flex-col space-y-4">
+              {/* Bot Messages */}
+              <div className="flex items-end">
+                <div className="flex-shrink-0 h-8 w-8 sm:h-10 sm:w-10 rounded-full bg-indigo-500 flex items-center justify-center">
+                  <BotIcon />
+                </div>
+
+                <p
+                  className={
+                    "mx-3 max-w-xs lg:max-w-md p-3 bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded-r-lg rounded-tl-lg"
+                  }
+                >
+                  Hello! How can I help you today?
+                </p>
+              </div>
+
+              {/* User Messages */}
+              <div className="flex items-end justify-end">
+                <p
+                  className={
+                    "mx-3 max-w-xs lg:max-w-md p-3 bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded-l-lg rounded-tr-lg"
+                  }
+                >
+                  Hi!
+                </p>
+                <div className="flex-shrink-0 h-8 w-8 sm:h-10 sm:w-10 rounded-full bg-pink-500 text-white flex items-center justify-center">
+                  <UserIcon />
+                </div>
+              </div>
             </div>
           </div>
 
-          {/* User Message */}
-          <div className="flex items-start justify-end space-x-2">
-            <div className="bg-blue-500 text-white p-3 rounded-lg max-w-[75%]">
-              Hi, can you suggest some places in France?
-            </div>
-            <div className="w-8 h-8 rounded-full bg-gray-300 text-white flex items-center justify-center">
-              👤
-            </div>
+          {/* Message Input Form */}
+          <div className="flex-shrink-0 p-4 bg-white border-t border-gray-200 sm:p-5 dark:bg-gray-800 dark:border-gray-700">
+            <form className="flex items-center space-x-3">
+              <div className="relative flex-1">
+                <input
+                  type="text"
+                  onChange={(e) => setInputValue(e.target.value)}
+                  className="w-full h-11 rounded-full border-transparent bg-gray-100 py-2 pl-5 pr-12 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:bg-gray-700"
+                  placeholder="Type your message..."
+                />
+              </div>
+              <button
+                type="submit"
+                aria-label="Send message"
+                className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-indigo-500 text-white transition duration-300 hover:bg-indigo-600"
+              >
+                <SendIcon />
+              </button>
+            </form>
           </div>
         </div>
-
-        <InputBox />
       </div>
     </div>
   );
