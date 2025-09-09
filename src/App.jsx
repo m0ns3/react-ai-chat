@@ -1,17 +1,34 @@
 import UserIcon from "./components/Icons/UserIcon";
 import BotIcon from "./components/Icons/BotIcon";
 import SendIcon from "./components/Icons/SendIcon";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 
 function App() {
   const inputRef = useRef(null);
+  const [messages, setMessages] = useState([
+    {
+      id: Date.now(),
+      role: "model",
+      text: "Hello! How can I help you today?",
+    },
+  ]);
 
   // Function to handle sending a new message
+  // Modify the function to update the state
   const handleSendMessage = (e) => {
     e.preventDefault();
-    const userMessage = inputRef.current.value.trim();
-    if (inputRef && userMessage) {
-      console.log("Sending message:", userMessage);
+    const userMessageText = inputRef.current.value.trim();
+
+    if (userMessageText) {
+      const newMessage = {
+        id: Date.now(),
+        text: userMessageText,
+        sender: "user",
+      };
+
+      // Add the new message to the existing list
+      setMessages([...messages, newMessage]);
+
       inputRef.current.value = "";
     }
   };
@@ -29,36 +46,32 @@ function App() {
           </div>
 
           {/* Messages Area  */}
+          {/* Render messages dynamically from the state */}
           <div className="flex-1 p-4 overflow-y-auto sm:p-6">
             <div className="flex flex-col space-y-4">
-              {/* Bot Messages */}
-              <div className="flex items-end">
-                <div className="flex-shrink-0 h-8 w-8 sm:h-10 sm:w-10 rounded-full bg-indigo-500 flex items-center justify-center">
-                  <BotIcon />
-                </div>
-
-                <p
-                  className={
-                    "mx-3 max-w-xs lg:max-w-md p-3 bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded-r-lg rounded-tl-lg"
-                  }
-                >
-                  Hello! How can I help you today?
-                </p>
-              </div>
-
-              {/* User Messages */}
-              <div className="flex items-end justify-end">
-                <p
-                  className={
-                    "mx-3 max-w-xs lg:max-w-md p-3 bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded-l-lg rounded-tr-lg"
-                  }
-                >
-                  Hi!
-                </p>
-                <div className="flex-shrink-0 h-8 w-8 sm:h-10 sm:w-10 rounded-full bg-pink-500 text-white flex items-center justify-center">
-                  <UserIcon />
-                </div>
-              </div>
+              {messages.map((message) =>
+                message.role === "model" ? (
+                  // Bot Messages
+                  <div key={message.id} className="flex items-end">
+                    <div className="flex-shrink-0 h-8 w-8 sm:h-10 sm:w-10 rounded-full bg-indigo-500 flex items-center justify-center">
+                      <BotIcon />
+                    </div>
+                    <p className="mx-3 max-w-xs lg:max-w-md p-3 bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded-r-lg rounded-tl-lg">
+                      {message.text}
+                    </p>
+                  </div>
+                ) : (
+                  // User Messages
+                  <div key={message.id} className="flex items-end justify-end">
+                    <p className="mx-3 max-w-xs lg:max-w-md p-3 bg-indigo-500 text-white rounded-l-lg rounded-tr-lg">
+                      {message.text}
+                    </p>
+                    <div className="flex-shrink-0 h-8 w-8 sm:h-10 sm:w-10 rounded-full bg-pink-500 text-white flex items-center justify-center">
+                      <UserIcon />
+                    </div>
+                  </div>
+                )
+              )}
             </div>
           </div>
 
