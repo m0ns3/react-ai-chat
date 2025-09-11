@@ -1,7 +1,6 @@
-import UserIcon from "./components/Icons/UserIcon";
-import BotIcon from "./components/Icons/BotIcon";
 import SendIcon from "./components/Icons/SendIcon";
 import { useRef, useState } from "react";
+import Message from "./components/Message";
 
 function App() {
   const inputRef = useRef(null);
@@ -49,29 +48,9 @@ function App() {
           {/* Render messages dynamically from the state */}
           <div className="flex-1 p-4 overflow-y-auto sm:p-6">
             <div className="flex flex-col space-y-4">
-              {messages.map((message) =>
-                message.role === "model" ? (
-                  // Bot Messages
-                  <div key={message.id} className="flex items-end">
-                    <div className="flex-shrink-0 h-8 w-8 sm:h-10 sm:w-10 rounded-full bg-indigo-500 flex items-center justify-center">
-                      <BotIcon />
-                    </div>
-                    <p className="mx-3 max-w-xs lg:max-w-md p-3 bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded-r-lg rounded-tl-lg">
-                      {message.text}
-                    </p>
-                  </div>
-                ) : (
-                  // User Messages
-                  <div key={message.id} className="flex items-end justify-end">
-                    <p className="mx-3 max-w-xs lg:max-w-md p-3 bg-indigo-500 text-white rounded-l-lg rounded-tr-lg">
-                      {message.text}
-                    </p>
-                    <div className="flex-shrink-0 h-8 w-8 sm:h-10 sm:w-10 rounded-full bg-pink-500 text-white flex items-center justify-center">
-                      <UserIcon />
-                    </div>
-                  </div>
-                )
-              )}
+              {messages.map((message) => (
+                <Message message={message} key={message.id} />
+              ))}
             </div>
           </div>
 
