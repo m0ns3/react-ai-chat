@@ -1,5 +1,5 @@
 import SendIcon from "./components/Icons/SendIcon";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Message from "./components/Message";
 
 function App() {
@@ -22,7 +22,7 @@ function App() {
       const newMessage = {
         id: Date.now(),
         text: userMessageText,
-        sender: "user",
+        role: "user",
       };
 
       // Add the new message to the existing list
@@ -31,6 +31,25 @@ function App() {
       inputRef.current.value = "";
     }
   };
+
+  // --- UseEffect for Bot response ---
+  useEffect(() => {
+    const lastMessage = messages[messages.length - 1];
+
+    // If the last message is from the User, then Bot responds.
+    if (lastMessage && lastMessage.role === "user") {
+      const botResponse = {
+        id: Date.now() + 1,
+        role: "model",
+        text: "Thinking...", // Bot example message
+      };
+
+      // Simulate a waiting time before Bot responds.
+      setTimeout(() => {
+        setMessages((prevMessages) => [...prevMessages, botResponse]);
+      }, 500);
+    }
+  }, [messages]); // This effect runs every time the "messages" array changes.
 
   return (
     <div className="font-sans bg-gray-200 dark:bg-gray-900">
