@@ -24,7 +24,6 @@ function App() {
     scrollToBottom();
   }, [messages]);
 
-  // 1. Sending logic is async and calls to the API
   const handleSendMessage = async (e) => {
     e.preventDefault();
     const userMessageText = inputRef.current.value.trim();
@@ -36,19 +35,17 @@ function App() {
         role: "user",
       };
 
-      // Add user message, and activate loading
       setMessages((prevMessages) => [...prevMessages, newUserMessage]);
       setIsLoading(true);
       inputRef.current.value = "";
 
-      // 2. Call our serverless function
       try {
         const response = await fetch("/api/gemini", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
           },
-          // 3. Format and send message for Gemini API
+
           body: JSON.stringify({
             contents: [{ parts: [{ text: userMessageText }] }],
           }),
@@ -60,7 +57,6 @@ function App() {
 
         const data = await response.json();
 
-        // 4. Extract text from API response
         const botResponseText = data.candidates[0].content.parts[0].text;
 
         const botMessage = {
@@ -79,13 +75,10 @@ function App() {
         };
         setMessages((prevMessages) => [...prevMessages, errorMessage]);
       } finally {
-        // 5.  Deactivate loading state after finish
         setIsLoading(false);
       }
     }
   };
-
-  // The useEffect that mocked responses it is not longer necessary.
 
   return (
     <div className="font-sans bg-gray-200 dark:bg-gray-900">
@@ -100,7 +93,6 @@ function App() {
           </div>
 
           {/* Messages Area  */}
-          {/* Render messages dynamically from the state */}
           <div className="flex-1 p-4 overflow-y-auto sm:p-6">
             <div className="flex flex-col space-y-4">
               {messages.map((message) => (
