@@ -4,6 +4,10 @@ import Message from "./components/Message";
 
 function App() {
   const inputRef = useRef(null);
+
+  // 1. New reference for the end of the message list
+  const messagesEndRef = useRef(null);
+
   const [messages, setMessages] = useState([
     {
       id: Date.now(),
@@ -12,8 +16,16 @@ function App() {
     },
   ]);
 
-  // Function to handle sending a new message
-  // Modify the function to update the state
+  // 2. Function for auto-scroll
+  const scrollToBottom = () => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  // 3. Call to function scroll every time messages change
+  useEffect(() => {
+    scrollToBottom();
+  }, [messages]);
+
   const handleSendMessage = (e) => {
     e.preventDefault();
     const userMessageText = inputRef.current.value.trim();
@@ -25,31 +37,27 @@ function App() {
         role: "user",
       };
 
-      // Add the new message to the existing list
       setMessages([...messages, newMessage]);
 
       inputRef.current.value = "";
     }
   };
 
-  // --- UseEffect for Bot response ---
   useEffect(() => {
     const lastMessage = messages[messages.length - 1];
 
-    // If the last message is from the User, then Bot responds.
     if (lastMessage && lastMessage.role === "user") {
       const botResponse = {
         id: Date.now() + 1,
         role: "model",
-        text: "Thinking...", // Bot example message
+        text: "Thinking...",
       };
 
-      // Simulate a waiting time before Bot responds.
       setTimeout(() => {
         setMessages((prevMessages) => [...prevMessages, botResponse]);
       }, 500);
     }
-  }, [messages]); // This effect runs every time the "messages" array changes.
+  }, [messages]);
 
   return (
     <div className="font-sans bg-gray-200 dark:bg-gray-900">
@@ -70,6 +78,8 @@ function App() {
               {messages.map((message) => (
                 <Message message={message} key={message.id} />
               ))}
+              {/* 4.  Put ref element here */}
+              <div ref={messagesEndRef} />
             </div>
           </div>
 
