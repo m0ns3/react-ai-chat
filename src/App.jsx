@@ -4,9 +4,11 @@ import Message from "./components/Message";
 
 function App() {
   const inputRef = useRef(null);
-
-  // 1. New reference for the end of the message list
   const messagesEndRef = useRef(null);
+
+  // 1. Add new state for loading
+
+  const [isLoading, setIsLoading] = useState(false);
 
   const [messages, setMessages] = useState([
     {
@@ -16,12 +18,10 @@ function App() {
     },
   ]);
 
-  // 2. Function for auto-scroll
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   };
 
-  // 3. Call to function scroll every time messages change
   useEffect(() => {
     scrollToBottom();
   }, [messages]);
@@ -30,7 +30,8 @@ function App() {
     e.preventDefault();
     const userMessageText = inputRef.current.value.trim();
 
-    if (userMessageText) {
+    // Prevent sending if it is loading
+    if (userMessageText && !isLoading) {
       const newMessage = {
         id: Date.now(),
         text: userMessageText,
@@ -38,7 +39,8 @@ function App() {
       };
 
       setMessages([...messages, newMessage]);
-
+      // 2. Active loading state
+      setIsLoading(true);
       inputRef.current.value = "";
     }
   };
@@ -50,12 +52,14 @@ function App() {
       const botResponse = {
         id: Date.now() + 1,
         role: "model",
-        text: "Thinking...",
+        text: "This is a simulated response.",
       };
 
       setTimeout(() => {
         setMessages((prevMessages) => [...prevMessages, botResponse]);
-      }, 500);
+        // 3. Set loading state to false when bot responds
+        setIsLoading(false);
+      }, 1200); // Increase the time to see loading state
     }
   }, [messages]);
 
@@ -78,7 +82,10 @@ function App() {
               {messages.map((message) => (
                 <Message message={message} key={message.id} />
               ))}
-              {/* 4.  Put ref element here */}
+              {/* Optional: Display an indicator to show bot is writing */}
+              {isLoading && (
+                <Message message={{ role: "model", text: "..." }} />
+              )}
               <div ref={messagesEndRef} />
             </div>
           </div>
@@ -90,17 +97,25 @@ function App() {
               className="flex items-center space-x-3"
             >
               <div className="relative flex-1">
+                {/* 4. Disable input and change placeholder while it is loading */}
                 <input
                   ref={inputRef}
                   type="text"
-                  className="w-full h-11 rounded-full border-transparent bg-gray-100 py-2 pl-5 pr-12 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:bg-gray-700"
-                  placeholder="Type your message..."
+                  disabled={isLoading}
+                  className="w-full h-11 rounded-full border-transparent bg-gray-100 py-2 pl-5 pr-12 text-black focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:bg-gray-700 dark:text-white disabled:opacity-50"
+                  placeholder={
+                    isLoading
+                      ? "Waiting for response..."
+                      : "Type your message..."
+                  }
                 />
               </div>
+              {/* 5. Disable button while it is loading */}
               <button
                 type="submit"
+                disabled={isLoading}
                 aria-label="Send message"
-                className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-indigo-500 text-white transition duration-300 hover:bg-indigo-600"
+                className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-indigo-500 text-white transition duration-300 hover:bg-indigo-600 disabled:bg-indigo-300 disabled:cursor-not-allowed"
               >
                 <SendIcon />
               </button>
