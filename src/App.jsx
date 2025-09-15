@@ -6,8 +6,6 @@ function App() {
   const inputRef = useRef(null);
   const messagesEndRef = useRef(null);
 
-  // 1. Add new state for loading
-
   const [isLoading, setIsLoading] = useState(false);
 
   const [messages, setMessages] = useState([
@@ -26,42 +24,68 @@ function App() {
     scrollToBottom();
   }, [messages]);
 
-  const handleSendMessage = (e) => {
+  // 1. Sending logic is async and calls to the API
+  const handleSendMessage = async (e) => {
     e.preventDefault();
     const userMessageText = inputRef.current.value.trim();
 
-    // Prevent sending if it is loading
     if (userMessageText && !isLoading) {
-      const newMessage = {
+      const newUserMessage = {
         id: Date.now(),
         text: userMessageText,
         role: "user",
       };
 
-      setMessages([...messages, newMessage]);
-      // 2. Active loading state
+      // Add user message, and activate loading
+      setMessages((prevMessages) => [...prevMessages, newUserMessage]);
       setIsLoading(true);
       inputRef.current.value = "";
+
+      // 2. Call our serverless function
+      try {
+        const response = await fetch("/api/gemini", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          // 3. Format and send message for Gemini API
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: userMessageText }] }],
+          }),
+        });
+
+        if (!response.ok) {
+          throw new Error(`API call failed with status: ${response.status}`);
+        }
+
+        const data = await response.json();
+
+        // 4. Extract text from API response
+        const botResponseText = data.candidates[0].content.parts[0].text;
+
+        const botMessage = {
+          id: Date.now() + 1,
+          role: "model",
+          text: botResponseText,
+        };
+
+        setMessages((prevMessages) => [...prevMessages, botMessage]);
+      } catch (error) {
+        console.error("Failed to get response from bot:", error);
+        const errorMessage = {
+          id: Date.now() + 1,
+          role: "model",
+          text: "Sorry, I'm having trouble connecting. Please try again later.",
+        };
+        setMessages((prevMessages) => [...prevMessages, errorMessage]);
+      } finally {
+        // 5.  Deactivate loading state after finish
+        setIsLoading(false);
+      }
     }
   };
 
-  useEffect(() => {
-    const lastMessage = messages[messages.length - 1];
-
-    if (lastMessage && lastMessage.role === "user") {
-      const botResponse = {
-        id: Date.now() + 1,
-        role: "model",
-        text: "This is a simulated response.",
-      };
-
-      setTimeout(() => {
-        setMessages((prevMessages) => [...prevMessages, botResponse]);
-        // 3. Set loading state to false when bot responds
-        setIsLoading(false);
-      }, 1200); // Increase the time to see loading state
-    }
-  }, [messages]);
+  // The useEffect that mocked responses it is not longer necessary.
 
   return (
     <div className="font-sans bg-gray-200 dark:bg-gray-900">
@@ -82,7 +106,7 @@ function App() {
               {messages.map((message) => (
                 <Message message={message} key={message.id} />
               ))}
-              {/* Optional: Display an indicator to show bot is writing */}
+
               {isLoading && (
                 <Message message={{ role: "model", text: "..." }} />
               )}
@@ -97,7 +121,6 @@ function App() {
               className="flex items-center space-x-3"
             >
               <div className="relative flex-1">
-                {/* 4. Disable input and change placeholder while it is loading */}
                 <input
                   ref={inputRef}
                   type="text"
@@ -110,7 +133,7 @@ function App() {
                   }
                 />
               </div>
-              {/* 5. Disable button while it is loading */}
+
               <button
                 type="submit"
                 disabled={isLoading}
